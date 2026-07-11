@@ -1,2 +1,2 @@
-# smsforwarder.github.io
-SMS Forwarder app website
+# SMS Forwarder
+SMS Forwarder app website - https://mamykin-andrey.github.io/smsforwarder
