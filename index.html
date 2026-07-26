@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS Forwarder — Forward your SMS messages to Telegram</title>
+<meta name="description" content="SMS Forwarder is an Android app that automatically forwards incoming SMS messages to Telegram using custom rules and contact filters.">
+<link rel="canonical" href="https://mamykin-andrey.github.io/smsforwarder/">
+<meta property="og:title" content="SMS Forwarder — Forward your SMS messages to Telegram">
+<meta property="og:description" content="Automatically forward incoming SMS messages to Telegram using custom rules and contact filters.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mamykin-andrey.github.io/smsforwarder/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b57d0'/><path d='M24 32h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H44l-12 10V68h-8a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8z' fill='white'/></svg>">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #5f6368;
+    --border: #e2e2e2;
+    --accent: #0b57d0;
+    --accent-fg: #ffffff;
+    --card-bg: #f7f8fa;
+    --hero-bg: linear-gradient(180deg, #f4f7fd 0%, #ffffff 100%);
+    --shadow: 0 18px 40px rgba(15, 30, 60, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --fg: #eaeaea;
+      --muted: #a0a4ab;
+      --border: #30333a;
+      --accent: #8ab4f8;
+      --accent-fg: #10233f;
+      --card-bg: #1d2025;
+      --hero-bg: linear-gradient(180deg, #1a1f2b 0%, #14161a 100%);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); }
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+
+  /* ---------- Header ---------- */
+  header.site {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 64px;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 650;
+    font-size: 1.05rem;
+    color: var(--fg);
+    text-decoration: none;
+    margin-right: auto;
+  }
+  .brand svg { display: block; border-radius: 10px; }
+  nav.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.92rem;
+  }
+  nav.site-nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav.site-nav a:hover { color: var(--fg); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover { background: var(--card-bg); }
+  .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.87rem; }
+  .btn .play-icon { flex: none; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: var(--hero-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 3rem;
+    align-items: center;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--card-bg);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid var(--border);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 2.9rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+  }
+  .hero p.lead {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin: 0 0 1.9rem;
+    max-width: 34rem;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .hero-note {
+    margin-top: 1.1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ---------- Phone mock-up ---------- */
+  .phone {
+    justify-self: center;
+    width: 100%;
+    max-width: 290px;
+    aspect-ratio: 9 / 18.5;
+    background: #0f1116;
+    border: 10px solid #22252c;
+    border-radius: 38px;
+    box-shadow: var(--shadow);
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: #e9edf2;
+  }
+  .phone-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 0.85rem 0.7rem;
+    background: #1b2430;
+    border-bottom: 1px solid #262c36;
+  }
+  .phone-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #2ea6da;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .phone-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .phone-sub {
+    font-size: 0.68rem;
+    color: #8b98a8;
+    line-height: 1.2;
+  }
+  .phone-chat {
+    flex: 1;
+    padding: 0.85rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(46, 166, 218, 0.14), transparent 45%),
+      radial-gradient(circle at 85% 70%, rgba(11, 87, 208, 0.16), transparent 50%),
+      #0f1116;
+    font-size: 0.72rem;
+  }
+  .bubble {
+    align-self: flex-start;
+    max-width: 88%;
+    background: #1f2937;
+    border-radius: 12px 12px 12px 4px;
+    padding: 0.5rem 0.6rem;
+  }
+  .bubble .from {
+    color: #6fc2ea;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .bubble .body { color: #e9edf2; }
+  .bubble .time {
+    display: block;
+    text-align: right;
+    color: #8b98a8;
+    font-size: 0.62rem;
+    margin-top: 0.2rem;
+  }
+  .phone-caption {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.9rem;
+  }
+
+  /* ---------- Sections ---------- */
+  section { padding: 4rem 0; }
+  section + section { border-top: 1px solid var(--border); }
+  .section-head {
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+  }
+  .section-head h2 {
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
+    letter-spacing: -0.015em;
+    margin: 0 0 0.5rem;
+  }
+  .section-head p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    counter-reset: step;
+  }
+  .step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.3rem;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+  }
+  .step h3 { font-size: 1rem; margin: 0 0 0.35rem; }
+  .step p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  .feature {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.3rem;
+  }
+  .feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    margin-bottom: 0.85rem;
+  }
+  .feature h3 { font-size: 1.02rem; margin: 0 0 0.35rem; }
+  .feature p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+  .notice {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 1.25rem 1.4rem;
+  }
+  .notice h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+  .notice p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.95rem; }
+  .notice p:last-child { margin-bottom: 0; }
+
+  /* ---------- Footer ---------- */
+  footer.site {
+    border-top: 1px solid var(--border);
+    padding: 2.25rem 0 3rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .footer-links {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      padding-top: 3rem;
+      padding-bottom: 3rem;
+    }
+    .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .features { grid-template-columns: 1fr; }
+    .brand { margin-right: 0; }
+    .header-inner { justify-content: space-between; }
+    nav.site-nav { order: 3; width: 100%; justify-content: center; gap: 1.1rem; }
+    section { padding: 3rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">
+        <rect width="100" height="100" rx="24" fill="#0b57d0"/>
+        <path d="M24 32h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H44l-12 10V68h-8a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8z" fill="#fff"/>
+        <path d="M38 50h20m-6-6 6 6-6 6" stroke="#0b57d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      SMS Forwarder
+    </a>
+    <nav class="site-nav">
+      <a href="#features">Features</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=com.atema.smsforwarder" target="_blank" rel="noopener">
+      <svg class="play-icon" width="14" height="16" viewBox="0 0 20 22" aria-hidden="true">
+        <path d="M1.2.6 12 11 1.2 21.4A2 2 0 0 1 .5 20V2A2 2 0 0 1 1.2.6z" fill="currentColor" opacity=".95"/>
+        <path d="M12 11 15.4 7.6 18.6 9.4a1.9 1.9 0 0 1 0 3.2l-3.2 1.8L12 11z" fill="currentColor" opacity=".7"/>
+      </svg>
+      Google Play
+    </a>
+  </div>
+</header>
+
+<!-- ---------- Hero ---------- -->
+<div class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="badge">Beta · Android</span>
+      <h1>Forward your SMS messages to Telegram</h1>
+      <p class="lead">
+        Automatically forward incoming SMS messages using custom rules and contact filters —
+        straight to a Telegram chat you control.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.atema.smsforwarder" target="_blank" rel="noopener">
+          <svg class="play-icon" width="16" height="18" viewBox="0 0 20 22" aria-hidden="true">
+            <path d="M1.2.6 12 11 1.2 21.4A2 2 0 0 1 .5 20V2A2 2 0 0 1 1.2.6z" fill="currentColor" opacity=".95"/>
+            <path d="M12 11 15.4 7.6 18.6 9.4a1.9 1.9 0 0 1 0 3.2l-3.2 1.8L12 11z" fill="currentColor" opacity=".7"/>
+          </svg>
+          Get it on Google Play
+        </a>
+        <a class="btn btn-secondary" href="privacy.html">View privacy policy</a>
+      </div>
+      <p class="hero-note">Free · Requires Android · Works with your own Telegram bot</p>
+    </div>
+
+    <div>
+      <div class="phone" role="img" aria-label="Screenshot mock-up: a Telegram chat receiving forwarded SMS messages from SMS Forwarder.">
+        <div class="phone-topbar">
+          <div class="phone-avatar">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21.5 3.5 2.8 10.7c-.9.3-.9 1.5 0 1.8l4.6 1.5 1.8 5.4c.3.8 1.3 1 1.8.3l2.4-2.9 4.7 3.5c.7.5 1.6.1 1.8-.7l3-14.2c.2-.9-.6-1.6-1.4-1.3z" fill="#fff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="phone-title">My Forwarder Bot</div>
+            <div class="phone-sub">bot</div>
+          </div>
+        </div>
+        <div class="phone-chat">
+          <div class="bubble">
+            <span class="from">+1 555 0142</span>
+            <span class="body">Your verification code is 481920. Do not share it with anyone.</span>
+            <span class="time">14:32</span>
+          </div>
+          <div class="bubble">
+            <span class="from">DeliveryCo</span>
+            <span class="body">Your parcel arrives today between 15:00 and 17:00.</span>
+            <span class="time">14:47</span>
+          </div>
+          <div class="bubble">
+            <span class="from">Mom</span>
+            <span class="body">Call me when you land ❤️</span>
+            <span class="time">15:03</span>
+          </div>
+        </div>
+      </div>
+      <p class="phone-caption">Incoming SMS, delivered to your Telegram chat.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- How it works ---------- -->
+<section id="how-it-works">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How it works</h2>
+      <p>Three steps, and setup is done in a couple of minutes.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Connect your Telegram bot</h3>
+        <p>Create a bot with BotFather, then paste its token and your chat ID into the app.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Choose which messages to forward</h3>
+        <p>Set up rules and contact filters so only the messages you care about get through.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Receive SMS messages in Telegram</h3>
+        <p>Turn forwarding on. New messages show up in your Telegram chat as they arrive.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Features ---------- -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Core features</h2>
+      <p>Everything you need to keep an eye on your texts from another device.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.5 3.5 2.8 10.7c-.9.3-.9 1.5 0 1.8l4.6 1.5 1.8 5.4c.3.8 1.3 1 1.8.3l2.4-2.9 4.7 3.5c.7.5 1.6.1 1.8-.7l3-14.2c.2-.9-.6-1.6-1.4-1.3z" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3>Telegram forwarding</h3>
+        <p>Forward incoming SMS messages to your selected Telegram chat.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h10M4 18h6"/>
+            <circle cx="18" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            <circle cx="14" cy="18" r="2.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <h3>Custom rules</h3>
+        <p>Control which messages should be forwarded, and how they are formatted.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/>
+            <circle cx="10" cy="8" r="3.5"/>
+            <path d="M17 9h5m-2.5-2.5v5"/>
+          </svg>
+        </div>
+        <h3>Contact filters</h3>
+        <p>Include or exclude selected phone numbers from your contact list.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Private by design</h3>
+        <p>
+          SMS content is processed on your device and sent only to the Telegram chat you configure —
+          there is no developer server in between. See the
+          <a href="privacy.html">privacy policy</a> for the full details, including analytics and ads.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Beta notice ---------- -->
+<section id="beta">
+  <div class="wrap">
+    <div class="notice">
+      <h2>Currently in beta</h2>
+      <p>
+        SMS Forwarder is currently in beta. Some functionality may change as the app develops.
+      </p>
+      <p id="contact">
+        Found a bug or have a feature request? Write to
+        <a href="mailto:atemamail@proton.me">atemamail@proton.me</a> — feedback shapes what gets built next.
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap footer-inner">
+    <div>© 2026 SMS Forwarder</div>
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="mailto:atemamail@proton.me">Support</a>
+      <a href="https://play.google.com/store/apps/details?id=com.atema.smsforwarder" target="_blank" rel="noopener">Google Play</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
