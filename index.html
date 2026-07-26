@@ -10,7 +10,9 @@
 <meta property="og:description" content="Automatically forward incoming SMS messages to Telegram using custom rules and contact filters.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mamykin-andrey.github.io/smsforwarder/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b57d0'/><path d='M24 32h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H44l-12 10V68h-8a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8z' fill='white'/></svg>">
+<meta property="og:image" content="https://mamykin-andrey.github.io/smsforwarder/app-icon.png">
+<link rel="icon" type="image/png" href="app-icon-128.png">
+<link rel="apple-touch-icon" href="app-icon.png">
 <style>
   :root {
     color-scheme: light dark;
@@ -83,7 +85,7 @@
     text-decoration: none;
     margin-right: auto;
   }
-  .brand svg { display: block; border-radius: 10px; }
+  .brand img { display: block; border-radius: 8px; }
   nav.site-nav {
     display: flex;
     align-items: center;
@@ -225,6 +227,7 @@
     padding: 0.85rem 0.7rem;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     gap: 0.6rem;
     background:
       radial-gradient(circle at 20% 15%, rgba(46, 166, 218, 0.14), transparent 45%),
@@ -243,9 +246,14 @@
     color: #6fc2ea;
     font-weight: 600;
     display: block;
-    margin-bottom: 0.15rem;
   }
-  .bubble .body { color: #e9edf2; }
+  .bubble .date {
+    display: block;
+    color: #8b98a8;
+    font-size: 0.66rem;
+    margin-bottom: 0.35rem;
+  }
+  .bubble .body { color: #e9edf2; display: block; }
   .bubble .time {
     display: block;
     text-align: right;
@@ -386,11 +394,7 @@
 <header class="site">
   <div class="wrap header-inner">
     <a class="brand" href="./">
-      <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">
-        <rect width="100" height="100" rx="24" fill="#0b57d0"/>
-        <path d="M24 32h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H44l-12 10V68h-8a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8z" fill="#fff"/>
-        <path d="M38 50h20m-6-6 6 6-6 6" stroke="#0b57d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
+      <img src="app-icon-128.png" width="32" height="32" alt="SMS Forwarder app icon">
       SMS Forwarder
     </a>
     <nav class="site-nav">
@@ -446,19 +450,22 @@
         </div>
         <div class="phone-chat">
           <div class="bubble">
-            <span class="from">+1 555 0142</span>
+            <span class="from">From: +1 555 0142</span>
+            <span class="date">11 Jul, 09:55</span>
             <span class="body">Your verification code is 481920. Do not share it with anyone.</span>
-            <span class="time">14:32</span>
+            <span class="time">09:55</span>
           </div>
           <div class="bubble">
-            <span class="from">DeliveryCo</span>
+            <span class="from">From: DeliveryCo</span>
+            <span class="date">11 Jul, 11:20</span>
             <span class="body">Your parcel arrives today between 15:00 and 17:00.</span>
-            <span class="time">14:47</span>
+            <span class="time">11:20</span>
           </div>
           <div class="bubble">
-            <span class="from">Mom</span>
+            <span class="from">From: Mom</span>
+            <span class="date">11 Jul, 12:41</span>
             <span class="body">Call me when you land ❤️</span>
-            <span class="time">15:03</span>
+            <span class="time">12:41</span>
           </div>
         </div>
       </div>
